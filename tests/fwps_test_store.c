@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -44,6 +45,35 @@ uint8_t fwps_test_store_data1[ 145 ] = {
 	0x00, 0x31, 0x00, 0x36, 0x00, 0x38, 0x00, 0x31, 0x00, 0x2d, 0x00, 0x31, 0x00, 0x30, 0x00, 0x30,
 	0x00, 0x30, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00 };
+
+uint8_t fwps_test_store_empty_data[ 4 ] = {
+	0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fwps_test_store_two_sets_data[ 48 ] = {
+	/* Set 0 (24 bytes, empty) */
+	0x18, 0x00, 0x00, 0x00, 0x31, 0x53, 0x50, 0x53, 0xe2, 0x8a, 0x58, 0x46, 0xbc, 0x4c, 0x38, 0x43,
+	0xbb, 0xfc, 0x13, 0x93, 0x26, 0x98, 0x6d, 0xce,
+	/* Set 1 (24 bytes, empty) */
+	0x18, 0x00, 0x00, 0x00, 0x31, 0x53, 0x50, 0x53, 0xe0, 0x85, 0x9f, 0xf2, 0xf9, 0x4f, 0x68, 0x10,
+	0xab, 0x91, 0x08, 0x00, 0x2b, 0x27, 0xb3, 0xd9 };
+
+uint8_t fwps_test_store_invalid_set_data[ 24 ] = {
+	0x18, 0x00, 0x00, 0x00, 0x58, 0x58, 0x58, 0x58, 0xe2, 0x8a, 0x58, 0x46, 0xbc, 0x4c, 0x38, 0x43,
+	0xbb, 0xfc, 0x13, 0x93, 0x26, 0x98, 0x6d, 0xce };
+
+uint8_t fwps_test_store_truncated_second_set_header[ 26 ] = {
+	0x18, 0x00, 0x00, 0x00, 0x31, 0x53, 0x50, 0x53, 0xe2, 0x8a, 0x58, 0x46, 0xbc, 0x4c, 0x38, 0x43,
+	0xbb, 0xfc, 0x13, 0x93, 0x26, 0x98, 0x6d, 0xce,
+	0x18, 0x00 };
+
+uint8_t fwps_test_store_second_set_out_of_bounds[ 28 ] = {
+	0x18, 0x00, 0x00, 0x00, 0x31, 0x53, 0x50, 0x53, 0xe2, 0x8a, 0x58, 0x46, 0xbc, 0x4c, 0x38, 0x43,
+	0xbb, 0xfc, 0x13, 0x93, 0x26, 0x98, 0x6d, 0xce,
+	0x18, 0x00, 0x00, 0x00 };
+
+uint8_t fwps_test_store_size_exceeds_stream[ 24 ] = {
+	0xff, 0x00, 0x00, 0x00, 0x31, 0x53, 0x50, 0x53, 0xe2, 0x8a, 0x58, 0x46, 0xbc, 0x4c, 0x38, 0x43,
+	0xbb, 0xfc, 0x13, 0x93, 0x26, 0x98, 0x6d, 0xce };
 
 /* Tests the libfwps_store_initialize function
  * Returns 1 if successful or 0 if not
@@ -247,7 +277,23 @@ int fwps_test_store_free(
      void )
 {
 	libcerror_error_t *error = NULL;
+	libfwps_store_t *store   = NULL;
 	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfwps_store_free(
+	          &store,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Test error cases
 	 */
@@ -286,6 +332,7 @@ int fwps_test_store_copy_from_byte_stream(
 {
 	libcerror_error_t *error = NULL;
 	libfwps_store_t *store   = NULL;
+	int number_of_sets       = 0;
 	int result               = 0;
 
 	/* Initialize test
@@ -343,6 +390,153 @@ int fwps_test_store_copy_from_byte_stream(
 	FWPS_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	/* Test regular case with verbose output enabled
+	 */
+	libfwps_notify_set_stream(
+	 NULL,
+	 NULL );
+	libfwps_notify_set_verbose(
+	 1 );
+
+	result = libfwps_store_initialize(
+	          &store,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_data1,
+	          145,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	libfwps_notify_set_verbose(
+	 0 );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwps_store_free(
+	          &store,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test empty store (zero terminator only)
+	 */
+	result = libfwps_store_initialize(
+	          &store,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_empty_data,
+	          4,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwps_store_get_number_of_sets(
+	          store,
+	          &number_of_sets,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_sets",
+	 number_of_sets,
+	 0 );
+
+	result = libfwps_store_free(
+	          &store,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test store with multiple sets
+	 */
+	result = libfwps_store_initialize(
+	          &store,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_two_sets_data,
+	          48,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfwps_store_get_number_of_sets(
+	          store,
+	          &number_of_sets,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_sets",
+	 number_of_sets,
+	 2 );
+
+	result = libfwps_store_free(
+	          &store,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	/* Initialize test
 	 */
@@ -441,7 +635,100 @@ int fwps_test_store_copy_from_byte_stream(
 	libcerror_error_free(
 	 &error );
 
-	/* TODO: test with invalid codepage */
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_data1,
+	          3,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_truncated_second_set_header,
+	          26,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_size_exceeds_stream,
+	          24,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_second_set_out_of_bounds,
+	          28,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwps_store_copy_from_byte_stream(
+	          store,
+	          fwps_test_store_invalid_set_data,
+	          24,
+	          LIBFWPS_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
 
 	/* Clean up
 	 */
@@ -465,6 +752,9 @@ int fwps_test_store_copy_from_byte_stream(
 	return( 1 );
 
 on_error:
+	libfwps_notify_set_verbose(
+	 0 );
+
 	if( error != NULL )
 	{
 		libcerror_error_free(
@@ -531,6 +821,141 @@ int fwps_test_store_get_number_of_sets(
 
 	result = libfwps_store_get_number_of_sets(
 	          store,
+	          NULL,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfwps_store_get_set_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int fwps_test_store_get_set_by_index(
+     libfwps_store_t *store )
+{
+	libcerror_error_t *error = NULL;
+	libfwps_set_t *set       = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfwps_store_get_set_by_index(
+	          store,
+	          0,
+	          &set,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "set",
+	 set );
+
+	FWPS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test freeing a managed set retrieved from a store
+	 */
+	result = libfwps_set_free(
+	          &set,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FWPS_TEST_ASSERT_IS_NULL(
+	 "set",
+	 set );
+
+	FWPS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfwps_store_get_set_by_index(
+	          NULL,
+	          0,
+	          &set,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwps_store_get_set_by_index(
+	          store,
+	          -1,
+	          &set,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwps_store_get_set_by_index(
+	          store,
+	          1,
+	          &set,
+	          &error );
+
+	FWPS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FWPS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfwps_store_get_set_by_index(
+	          store,
+	          0,
 	          NULL,
 	          &error );
 
@@ -632,7 +1057,10 @@ int main(
 	 fwps_test_store_get_number_of_sets,
 	 store );
 
-	/* TODO: add tests for libfwps_store_get_set_by_index */
+	FWPS_TEST_RUN_WITH_ARGS(
+	 "libfwps_store_get_set_by_index",
+	 fwps_test_store_get_set_by_index,
+	 store );
 
 	/* Clean up
 	 */
@@ -675,4 +1103,3 @@ on_error:
 
 	return( EXIT_FAILURE );
 }
-

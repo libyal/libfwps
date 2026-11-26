@@ -336,7 +336,7 @@ int libfwps_set_copy_from_byte_stream(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: size\t\t\t\t\t: %" PRIu16 "\n",
+		 "%s: size\t\t\t\t\t: %" PRIu32 "\n",
 		 function,
 		 internal_set->size );
 

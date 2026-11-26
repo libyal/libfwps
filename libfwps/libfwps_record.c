@@ -374,60 +374,74 @@ int libfwps_record_copy_from_byte_stream(
 
 			goto on_error;
 		}
-		internal_record->entry_name = (uint8_t *) memory_allocate(
-		                                           sizeof( uint8_t ) * name_size );
-
-		if( internal_record->entry_name == NULL )
+		if( name_size > 0 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_MEMORY,
-			 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-			 "%s: unable to create entry name.",
-			 function );
-
-			goto on_error;
-		}
-		if( memory_copy(
-		     internal_record->entry_name,
-		     &( byte_stream[ byte_stream_offset ] ),
-		     name_size ) == NULL )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_MEMORY,
-			 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
-			 "%s: unable to copy entry name data.",
-			 function );
-
-			goto on_error;
-		}
-		internal_record->entry_name_size = name_size;
-
-#if defined( HAVE_DEBUG_OUTPUT )
-		if( libcnotify_verbose != 0 )
-		{
-			if( libfwps_debug_print_utf16_string_value(
-			     function,
-			     "entry name\t\t\t",
-			     internal_record->entry_name,
-			     internal_record->entry_name_size,
-			     LIBUNA_ENDIAN_LITTLE,
-			     error ) != 1 )
+			if( name_size > MEMORY_MAXIMUM_ALLOCATION_SIZE )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_PRINT_FAILED,
-				 "%s: unable to print UTF-16 string value.",
+				 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+				 "%s: invalid name size value exceeds maximum.",
 				 function );
 
 				goto on_error;
 			}
-		}
+			internal_record->entry_name = (uint8_t *) memory_allocate(
+			                                           sizeof( uint8_t ) * name_size );
+
+			if( internal_record->entry_name == NULL )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_MEMORY,
+				 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+				 "%s: unable to create entry name.",
+				 function );
+
+				goto on_error;
+			}
+			if( memory_copy(
+			     internal_record->entry_name,
+			     &( byte_stream[ byte_stream_offset ] ),
+			     name_size ) == NULL )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_MEMORY,
+				 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
+				 "%s: unable to copy entry name data.",
+				 function );
+
+				goto on_error;
+			}
+			internal_record->entry_name_size = name_size;
+
+#if defined( HAVE_DEBUG_OUTPUT )
+			if( libcnotify_verbose != 0 )
+			{
+				if( libfwps_debug_print_utf16_string_value(
+				     function,
+				     "entry name\t\t\t",
+				     internal_record->entry_name,
+				     internal_record->entry_name_size,
+				     LIBUNA_ENDIAN_LITTLE,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_PRINT_FAILED,
+					 "%s: unable to print UTF-16 string value.",
+					 function );
+
+					goto on_error;
+				}
+			}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-		byte_stream_offset += name_size;
+			byte_stream_offset += name_size;
+		}
 	}
 	if( byte_stream_offset > ( byte_stream_size - 4 ) )
 	{
@@ -547,60 +561,74 @@ int libfwps_record_copy_from_byte_stream(
 
 			goto on_error;
 		}
-		internal_record->value_name = (uint8_t *) memory_allocate(
-		                                           sizeof( uint8_t ) * name_size );
-
-		if( internal_record->value_name == NULL )
+		if( name_size > 0 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_MEMORY,
-			 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-			 "%s: unable to create value name.",
-			 function );
-
-			goto on_error;
-		}
-		if( memory_copy(
-		     internal_record->value_name,
-		     &( byte_stream[ byte_stream_offset ] ),
-		     name_size ) == NULL )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_MEMORY,
-			 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
-			 "%s: unable to copy value name data.",
-			 function );
-
-			goto on_error;
-		}
-		internal_record->value_name_size = name_size;
-
-#if defined( HAVE_DEBUG_OUTPUT )
-		if( libcnotify_verbose != 0 )
-		{
-			if( libfwps_debug_print_utf16_string_value(
-			     function,
-			     "value name\t\t\t",
-			     internal_record->value_name,
-			     internal_record->value_name_size,
-			     LIBUNA_ENDIAN_LITTLE,
-			     error ) != 1 )
+			if( name_size > MEMORY_MAXIMUM_ALLOCATION_SIZE )
 			{
 				libcerror_error_set(
 				 error,
 				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_PRINT_FAILED,
-				 "%s: unable to print UTF-16 string value.",
+				 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+				 "%s: invalid name size value exceeds maximum.",
 				 function );
 
 				goto on_error;
 			}
-		}
+			internal_record->value_name = (uint8_t *) memory_allocate(
+			                                           sizeof( uint8_t ) * name_size );
+
+			if( internal_record->value_name == NULL )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_MEMORY,
+				 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
+				 "%s: unable to create value name.",
+				 function );
+
+				goto on_error;
+			}
+			if( memory_copy(
+			     internal_record->value_name,
+			     &( byte_stream[ byte_stream_offset ] ),
+			     name_size ) == NULL )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_MEMORY,
+				 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
+				 "%s: unable to copy value name data.",
+				 function );
+
+				goto on_error;
+			}
+			internal_record->value_name_size = name_size;
+
+#if defined( HAVE_DEBUG_OUTPUT )
+			if( libcnotify_verbose != 0 )
+			{
+				if( libfwps_debug_print_utf16_string_value(
+				     function,
+				     "value name\t\t\t",
+				     internal_record->value_name,
+				     internal_record->value_name_size,
+				     LIBUNA_ENDIAN_LITTLE,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_PRINT_FAILED,
+					 "%s: unable to print UTF-16 string value.",
+					 function );
+
+					goto on_error;
+				}
+			}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-		byte_stream_offset += name_size;
+			byte_stream_offset += name_size;
+		}
 
 		if( byte_stream_offset > ( byte_stream_size - 2 ) )
 		{
@@ -650,7 +678,7 @@ int libfwps_record_copy_from_byte_stream(
 			if( has_variable_data_size == 0 )
 			{
 				libcnotify_printf(
-				 "%s: value data size\t\t\t: %" PRIu32 "\n",
+				 "%s: value data size\t\t\t: %" PRIzu "\n",
 				 function,
 				 internal_record->value_data_size );
 			}
@@ -676,21 +704,32 @@ int libfwps_record_copy_from_byte_stream(
 
 				goto on_error;
 			}
+			internal_record->value_data_size *= number_of_values;
+
+			if( ( internal_record->value_data_size > byte_stream_size )
+			 || ( byte_stream_offset > ( byte_stream_size - internal_record->value_data_size ) ) )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+				 "%s: invalid vector values data size value out of bounds.",
+				 function );
+
+				goto on_error;
+			}
 #if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
 				libcnotify_printf(
 				 "%s: vector values data:\n",
-				 function,
-				 value_index );
+				 function );
 				libcnotify_print_data(
 				 &( byte_stream[ byte_stream_offset ] ),
 				 internal_record->value_data_size,
 				 LIBCNOTIFY_PRINT_DATA_FLAG_GROUP_DATA );
 			}
 #endif
-			internal_record->value_data_size *= number_of_values;
-
 #if defined( HAVE_DEBUG_OUTPUT )
 			byte_stream_offset += internal_record->value_data_size;
 #endif
@@ -756,7 +795,10 @@ int libfwps_record_copy_from_byte_stream(
 					}
 					vector_value_data_size *= 2;
 				}
-				if( vector_value_data_size > ( (size_t) SSIZE_MAX - internal_record->value_data_size ) )
+				if( ( vector_value_data_size > byte_stream_size )
+				 || ( byte_stream_offset > ( byte_stream_size - vector_value_data_size ) )
+				 || ( internal_record->value_data_size > ( (size_t) SSIZE_MAX - 4 ) )
+				 || ( vector_value_data_size > ( (size_t) SSIZE_MAX - 4 - internal_record->value_data_size ) ) )
 				{
 					libcerror_error_set(
 					 error,
@@ -854,7 +896,7 @@ int libfwps_record_copy_from_byte_stream(
 		if( libcnotify_verbose != 0 )
 		{
 			libcnotify_printf(
-			 "%s: value data size\t\t\t: %" PRIu32 "\n",
+			 "%s: value data size\t\t\t: %" PRIzu "\n",
 			 function,
 			 internal_record->value_data_size );
 		}
@@ -1016,6 +1058,11 @@ int libfwps_record_get_utf8_entry_name_size(
 	{
 		return( 0 );
 	}
+	if( ( internal_record->entry_name_size == 0 )
+	 || ( internal_record->entry_name == NULL ) )
+	{
+		return( 0 );
+	}
 	if( libuna_utf8_string_size_from_utf16_stream(
 	     internal_record->entry_name,
 	     internal_record->entry_name_size,
@@ -1062,6 +1109,11 @@ int libfwps_record_get_utf8_entry_name(
 	internal_record = (libfwps_internal_record_t *) record;
 
 	if( internal_record->type != LIBFWPS_RECORD_TYPE_NAMED )
+	{
+		return( 0 );
+	}
+	if( ( internal_record->entry_name_size == 0 )
+	 || ( internal_record->entry_name == NULL ) )
 	{
 		return( 0 );
 	}
@@ -1114,6 +1166,11 @@ int libfwps_record_get_utf16_entry_name_size(
 	{
 		return( 0 );
 	}
+	if( ( internal_record->entry_name_size == 0 )
+	 || ( internal_record->entry_name == NULL ) )
+	{
+		return( 0 );
+	}
 	if( libuna_utf16_string_size_from_utf16_stream(
 	     internal_record->entry_name,
 	     internal_record->entry_name_size,
@@ -1160,6 +1217,11 @@ int libfwps_record_get_utf16_entry_name(
 	internal_record = (libfwps_internal_record_t *) record;
 
 	if( internal_record->type != LIBFWPS_RECORD_TYPE_NAMED )
+	{
+		return( 0 );
+	}
+	if( ( internal_record->entry_name_size == 0 )
+	 || ( internal_record->entry_name == NULL ) )
 	{
 		return( 0 );
 	}
